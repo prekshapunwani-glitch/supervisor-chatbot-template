@@ -1,0 +1,42 @@
+# ============================================================================
+# Databricks App Runtime Configuration
+#
+# Environment variables below are injected at runtime. Update the 'value'
+# fields to match your workspace resources before deploying.
+# ============================================================================
+
+command: ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+runtime: python3.11
+
+env:
+  # Serving endpoint — resolved from databricks.yml resource binding
+  - name: DATABRICKS_SERVING_ENDPOINT
+    valueFrom: serving-endpoint
+
+  # SQL Warehouse — TODO: Replace with your warehouse ID
+  - name: SQL_WAREHOUSE_ID
+    value: "2ecefdd141b38888"
+
+  # Unity Catalog — TODO: Replace with your catalog and schema
+  - name: CATALOG
+    value: "serverless_stable_preksha_catalog"
+  - name: SCHEMA
+    value: "pharma_demo"
+
+  # Embedding model for semantic cache (available on all workspaces)
+  - name: EMBEDDING_ENDPOINT
+    value: "databricks-bge-large-en"
+
+  # Vector Search — TODO: Replace with your index and endpoint names
+  - name: VS_INDEX_NAME
+    value: "serverless_stable_preksha_catalog.pharma_demo.qa_cache_vs_index"
+  - name: VS_ENDPOINT_NAME
+    value: "pharma-vs-endpoint"
+
+  # Cache tuning (optional — defaults are reasonable for most use cases)
+  # - name: CACHE_SIMILARITY_THRESHOLD
+  #   value: "0.95"
+  # - name: CACHE_TTL_GENIE_HOURS
+  #   value: "24"
+  # - name: CACHE_TTL_RAG_HOURS
+  #   value: "168"

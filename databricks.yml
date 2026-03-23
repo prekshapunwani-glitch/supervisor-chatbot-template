@@ -1,0 +1,77 @@
+bundle:
+  name: supervisor-chatbot
+
+# ============================================================================
+# CONFIGURATION — Update these variables for your environment
+# ============================================================================
+variables:
+  # Required: Name of your Multi-Agent Supervisor serving endpoint
+  serving_endpoint_name:
+    description: "Name of the MAS (Multi-Agent Supervisor) serving endpoint"
+    default: "mas-d614bc68-endpoint"  # TODO: Replace with your endpoint name
+
+  # Optional: Additional serving endpoints the app needs CAN_QUERY access to.
+  # If your MAS routes to sub-agents, list them here so the app service principal
+  # gets permission to query them.
+  rag_agent_endpoint_name:
+    description: "Name of the RAG agent serving endpoint (if separate from MAS)"
+    default: "pharma-rag-agent"  # TODO: Replace with your RAG endpoint name
+
+  # Required: SQL Warehouse ID for Delta table queries
+  sql_warehouse_id:
+    description: "ID of the SQL warehouse for executing queries"
+    default: "2ecefdd141b38888"  # TODO: Replace with your warehouse ID
+
+  # Required: Unity Catalog location for chat history + cache tables
+  catalog_name:
+    description: "Unity Catalog catalog name"
+    default: "serverless_stable_preksha_catalog"  # TODO: Replace with your catalog
+
+  schema_name:
+    description: "Unity Catalog schema name"
+    default: "pharma_demo"  # TODO: Replace with your schema
+
+  # Required: Embedding endpoint for semantic cache
+  embedding_endpoint:
+    description: "Foundation Model API endpoint for embeddings"
+    default: "databricks-bge-large-en"  # Available on all workspaces
+
+  # Required: Vector Search endpoint name
+  vs_endpoint_name:
+    description: "Vector Search endpoint name"
+    default: "pharma-vs-endpoint"  # TODO: Replace with your VS endpoint
+
+  # App naming
+  resource_name_suffix:
+    description: "Suffix for resource names (e.g., dev-username, staging, prod)"
+
+# ============================================================================
+# RESOURCES
+# ============================================================================
+resources:
+  apps:
+    supervisor_chatbot:
+      name: supervisor-chatbot-${var.resource_name_suffix}
+      description: "AI Supervisor Chatbot with Multi-Agent Routing and Semantic Cache"
+      source_code_path: .
+      resources:
+        - name: serving-endpoint
+          description: "Multi-Agent Supervisor endpoint"
+          serving_endpoint:
+            name: ${var.serving_endpoint_name}
+            permission: CAN_QUERY
+        - name: rag-agent
+          description: "RAG Agent serving endpoint"
+          serving_endpoint:
+            name: ${var.rag_agent_endpoint_name}
+            permission: CAN_QUERY
+
+# ============================================================================
+# DEPLOYMENT TARGETS
+# ============================================================================
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      resource_name_suffix: dev-preksha  # TODO: Replace with your username
